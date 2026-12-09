@@ -25,3 +25,9 @@ Payload SHA-256 `ddb96c253dd567257c189d08f8753caff20d3c1e55737705ce2d7f8c86c031c
 This build includes the game artwork resolver, folder picker and title launching.
 
 Payload SHA-256 `cc9a70732f10dd18d70e3754505c56e81bf217dbd933bcb4001aab8943ce4909`
+
+## Smart GPU Switcher 1.0.0
+
+Manage graphics preferences per title or executable. Includes game hero retrieval, artwork overrides, folder import, and Play or Run.
+
+Payload SHA-256 `254abddb8f7ec32b51845eb0ded70318c37c83c973cb85720a4d1b24b7548b4e`

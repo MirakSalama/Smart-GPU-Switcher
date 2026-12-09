@@ -1,3 +1,20 @@
 # Smart GPU Switcher
 
-The original Windows PowerShell edition of Smart GPU Switcher manages per-application GPU preferences. Extract the release ZIP and run SGPUS.ps1 with Windows PowerShell 5.1.
+Choose the Windows GPU preference for an entire game or app, or change just one executable inside its install folder.
+
+## Download
+
+Download **Smart-GPU-Switcher-v1.0.0.zip** from [the latest release](https://github.com/MirakSalama/Smart-GPU-Switcher/releases/latest), extract it, and open **Smart GPU Switcher.exe**. The app uses Windows 11 and .NET Framework 4.8. It runs under your Windows account.
+
+## Using the catalog
+
+- Choose **Games** or **Apps** and switch between the grid and list. Select a title to see its executable files.
+- Set the GPU for the entire group or for individual executables. Relaunch the affected game or app to apply the preference.
+- Use **Add folder** for portable installations. **Refresh** checks categories and fetches missing game artwork. Use **Artwork** to choose a local image or enter a Steam app ID.
+- **Play** and **Run** launch the selected title. **Check broken entries** lets you review missing executables before removing their preferences.
+
+## Build and test
+
+On Windows, run `.\Build.ps1 -Test` from PowerShell to compile the native WPF app and run the storage, catalog, artwork and window checks. The executable is written beside the script.
+
+Earlier builds are available as ZIPs on the [releases page](https://github.com/MirakSalama/Smart-GPU-Switcher/releases). The [release archive](RELEASES.md) lists the original payload checksums. The earlier PowerShell edition is preserved in SGPUS.ps1.
