@@ -13,3 +13,9 @@ Payload SHA-256 `f55b865927b3d7fafd69866d7f25e77bc4d245811fb72f8f5cfad0d0658ca19
 Archived native catalog with grouped executable preferences and removal review.
 
 Payload SHA-256 `417d0cff1f76b4d5072988b14c548acf30b371ee0c6383a86f0eef2423ff7f68`
+
+## Native archive 2
+
+This build includes the native folder picker, Steam categorization and title launching.
+
+Payload SHA-256 `ddb96c253dd567257c189d08f8753caff20d3c1e55737705ce2d7f8c86c031ce`
