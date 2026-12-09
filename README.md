@@ -18,3 +18,7 @@ Download **Smart-GPU-Switcher-v1.0.0.zip** from [the latest release](https://git
 On Windows, run `.\Build.ps1 -Test` from PowerShell to compile the native WPF app and run the storage, catalog, artwork and window checks. The executable is written beside the script.
 
 Earlier builds are available as ZIPs on the [releases page](https://github.com/MirakSalama/Smart-GPU-Switcher/releases). The [release archive](RELEASES.md) lists the original payload checksums. The earlier PowerShell edition is preserved in SGPUS.ps1.
+
+## License
+
+The original software by Karim Salama is available under the [MIT license](LICENSE). Game artwork retrieved from Steam or supplied by a user remains subject to the terms of its respective owners.
