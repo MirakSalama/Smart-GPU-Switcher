@@ -7,3 +7,9 @@ Archived builds are listed from oldest to newest. Each SHA-256 identifies the fi
 Extract the ZIP and run SGPUS.ps1 with Windows PowerShell 5.1.
 
 Payload SHA-256 `f55b865927b3d7fafd69866d7f25e77bc4d245811fb72f8f5cfad0d0658ca194`
+
+## Native archive 1
+
+Archived native catalog with grouped executable preferences and removal review.
+
+Payload SHA-256 `417d0cff1f76b4d5072988b14c548acf30b371ee0c6383a86f0eef2423ff7f68`
