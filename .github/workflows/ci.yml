@@ -1,0 +1,28 @@
+# CI: compiles the C# WPF app with .NET Framework csc and runs all four test suites.
+# Build.ps1 lives at the repo root and is the same script used for releases.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and run test suites (Store, Catalog, Artwork, Window)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\Build.ps1 -Test
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smart-GPU-Switcher
+          path: "Smart GPU Switcher.exe"
+          if-no-files-found: error
