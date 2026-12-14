@@ -485,23 +485,105 @@ namespace SmartGpu
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SHGetFileInfo(string path, uint attributes, out ShellFileInfo info, uint size, uint flags);
         [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr icon);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        static extern uint ExtractIconEx(string file, int index, out IntPtr large, IntPtr small, uint count);
+        [DllImport("mpr.dll", CharSet = CharSet.Unicode)]
+        static extern int WNetGetConnection(string drive, StringBuilder remote, ref int length);
+
+        static BitmapSource TakeIcon(IntPtr handle)
+        {
+            try
+            {
+                var image = Imaging.CreateBitmapSourceFromHIcon(handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                image.Freeze();
+                return image;
+            }
+            finally { DestroyIcon(handle); }
+        }
+
+        // Registry entries alone must not initiate a connection to an arbitrary UNC host.
+        static bool KnownShare(string path, IEnumerable<string> manualRoots)
+        {
+            if (manualRoots.Any(root => Within(path, root))) return true;
+            var remote = new StringBuilder(1024);
+            foreach (string drive in Environment.GetLogicalDrives())
+            {
+                int length = remote.Capacity;
+                if (WNetGetConnection(drive.Substring(0, 2), remote, ref length) == 0 && Within(path, remote.ToString()))
+                    return true;
+            }
+            return false;
+        }
+
+        internal static BitmapSource EmbeddedIcon(string path)
+        {
+            if (!IsExe(path) || !AccessibleFolder(Path.GetDirectoryName(path), true) || !RegularFile(path)) return null;
+            IntPtr handle;
+            ExtractIconEx(path, 0, out handle, IntPtr.Zero, 1);
+            return handle == IntPtr.Zero ? null : TakeIcon(handle);
+        }
+
+        internal static BitmapSource NetworkIcon(string path, IEnumerable<string> manualRoots, string cacheDir)
+        {
+            string cache = GameArtwork.CacheFile(cacheDir, path, ".png");
+            BitmapSource image = null;
+            try
+            {
+                bool allowed = path.StartsWith(@"\\", StringComparison.Ordinal)
+                    ? KnownShare(path, manualRoots)
+                    : new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Network;
+                if (allowed) image = EmbeddedIcon(path);
+                if (image != null)
+                {
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(image));
+                    using (var output = new MemoryStream())
+                    {
+                        encoder.Save(output);
+                        byte[] bytes = output.ToArray();
+                        if (!File.Exists(cache) || new FileInfo(cache).Length != bytes.Length || !File.ReadAllBytes(cache).SequenceEqual(bytes))
+                            GameArtwork.Save(cache, bytes);
+                    }
+                }
+            }
+            catch (Exception ex) { if (!Skippable(ex) && !(ex is COMException) && !(ex is FormatException)) throw; }
+            if (image != null) return image;
+            try
+            {
+                if (!RegularFile(cache) || new FileInfo(cache).Length > 512 * 1024) return null;
+                using (var input = File.OpenRead(cache))
+                {
+                    var bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.DecodePixelWidth = 32;
+                    bitmap.StreamSource = input;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                    return bitmap;
+                }
+            }
+            catch (Exception ex) { if (!Skippable(ex) && !(ex is COMException) && !(ex is FormatException)) throw; return null; }
+        }
 
         public static ImageSource Icon(string exePath)
         {
+            return Icon(exePath, new string[0]);
+        }
+
+        internal static ImageSource Icon(string exePath, string[] manualRoots)
+        {
             string path = Clean(exePath);
-            bool real = Local(path) && AccessibleFolder(Path.GetDirectoryName(path)) && RegularFile(path);
+            bool local = Local(path);
+            if (!local && IsExe(path))
+            {
+                var network = NetworkIcon(path, manualRoots, Path.Combine(Path.GetDirectoryName(LegacyImages), "icons"));
+                if (network != null) return network;
+            }
+            bool real = local && AccessibleFolder(Path.GetDirectoryName(path)) && RegularFile(path);
             ShellFileInfo info;
             SHGetFileInfo(real ? path : "application.exe", 0x80, out info, (uint)Marshal.SizeOf(typeof(ShellFileInfo)), real ? 0x100u : 0x110u);
-            if (info.icon != IntPtr.Zero)
-            {
-                try
-                {
-                    var image = Imaging.CreateBitmapSourceFromHIcon(info.icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                    image.Freeze();
-                    return image;
-                }
-                finally { DestroyIcon(info.icon); }
-            }
+            if (info.icon != IntPtr.Zero) return TakeIcon(info.icon);
             var fallback = new DrawingGroup();
             using (var dc = fallback.Open())
             {

@@ -68,6 +68,9 @@ namespace SmartGpu
     {
         private readonly Dispatcher dispatcher;
         private static readonly TaskScheduler images = new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler;
+        // A slow share must not queue local banners and hero art behind network reads.
+        private static readonly TaskScheduler icons = new ConcurrentExclusiveSchedulerPair(TaskScheduler.Default, 2).ConcurrentScheduler;
+        private readonly string[] manualRoots;
         private static readonly ImageSource defaultIcon = CreateDefaultIcon();
         private ImageSource icon, art, hero;
         private bool loadingIcon, loadingArt, loadingHero;
@@ -83,7 +86,12 @@ namespace SmartGpu
         public ImageSource Hero { get { LoadImage("Hero"); return hero ?? Art; } }
         internal volatile bool Retired;
         public event PropertyChangedEventHandler PropertyChanged;
-        internal LibraryTitle(TitleEntry entry, Dispatcher dispatcher) { Entry = entry; this.dispatcher = dispatcher; }
+        internal LibraryTitle(TitleEntry entry, Dispatcher dispatcher, string[] manualRoots)
+        {
+            Entry = entry;
+            this.dispatcher = dispatcher;
+            this.manualRoots = manualRoots;
+        }
         internal static string FilePreference(IDictionary<string,string> prefs, string file)
         {
             string value;
@@ -106,16 +114,21 @@ namespace SmartGpu
         {
             if (Retired) return;
             string path;
-            if (property=="Icon") { if (loadingIcon) return; loadingIcon=true; path=String.IsNullOrEmpty(Entry.IconPath) ? Entry.Files[0] : Entry.IconPath; }
+            if (property=="Icon") {
+                if (loadingIcon) return;
+                loadingIcon=true;
+                path=Entry.Files.Contains(Entry.IconPath, StringComparer.OrdinalIgnoreCase) ? Entry.IconPath : Entry.Files[0];
+            }
             else if (property=="Hero") { if (loadingHero) return; loadingHero=true; path=Entry.HeroPath; }
             else { if (loadingArt) return; loadingArt=true; path=Entry.ArtPath;
                 if (String.IsNullOrEmpty(path) || (path.EndsWith(".cover.png",StringComparison.OrdinalIgnoreCase) && !String.IsNullOrEmpty(Entry.HeroPath))) path=Entry.HeroPath;
             }
             if (String.IsNullOrEmpty(path)) return;
+            var scheduler = property == "Icon" ? icons : images;
             Task.Factory.StartNew(() => {
                 if (Retired) return;
                 ImageSource image;
-                try { image = property=="Icon" ? Catalog.Icon(path) : Catalog.Art(path,property=="Hero" ? 920 : 520); } catch { return; }
+                try { image = property=="Icon" ? Catalog.Icon(path, manualRoots) : Catalog.Art(path,property=="Hero" ? 920 : 520); } catch { return; }
                 if (image == null || Retired || dispatcher.HasShutdownStarted) return;
                 dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
                     if (Retired) return;
@@ -124,7 +137,7 @@ namespace SmartGpu
                     else icon=image;
                     Notify(property);
                 }));
-            }, System.Threading.CancellationToken.None, TaskCreationOptions.None, images);
+            }, System.Threading.CancellationToken.None, TaskCreationOptions.None, scheduler);
         }
     }
 }

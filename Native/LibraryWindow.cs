@@ -201,7 +201,8 @@ namespace SmartGpu
             var previous = Selected;
             prefs = store.ReadPreferences();
             foreach (var title in titles) title.Retired = true;
-            titles = entries.Where(t => t.Files.Count > 0).Select(t => new LibraryTitle(t, window.Dispatcher)).ToList();
+            var manualRoots = store.ManualRoots();
+            titles = entries.Where(t => t.Files.Count > 0).Select(t => new LibraryTitle(t, window.Dispatcher, manualRoots)).ToList();
             foreach (var title in titles) title.Refresh(prefs);
             int games = titles.Count(t => t.Entry.IsGame), apps = titles.Count - games;
             Get<TextBlock>("CountText").Text = Count(games,"game") + "   ·   " + Count(apps,"app") + "   ·   " + Count(titles.Sum(t => t.Entry.Files.Count),"executable");

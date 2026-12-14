@@ -22,7 +22,7 @@ try {
         foreach ($suite in @('StoreChecks','CatalogChecks','ArtworkChecks','WindowChecks')) {
             $check = Join-Path $scratch "$suite.exe"
             $testSource = (Get-Item -LiteralPath (Join-Path $native "tests/$suite.cs")).FullName
-            & $compiler @options '/target:exe' "/main:$suite" "/out:$check" @sources $testSource
+            & $compiler @options '/target:exe' "/main:$suite" "/out:$check" "/win32icon:$native/Switcher.ico" @sources $testSource
             if ($LASTEXITCODE -ne 0) { throw "$suite compilation failed." }
             & $check
             if ($LASTEXITCODE -ne 0) { throw "$suite failed." }

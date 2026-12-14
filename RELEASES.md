@@ -1,6 +1,6 @@
 # Release archive
 
-Archived builds are listed from oldest to newest. Each SHA-256 identifies the file inside its release ZIP.
+Builds are listed from oldest to newest. Each SHA-256 identifies the executable or script inside its release ZIP.
 
 ## Original PowerShell edition
 
@@ -31,3 +31,9 @@ Payload SHA-256 `cc9a70732f10dd18d70e3754505c56e81bf217dbd933bcb4001aab8943ce490
 Manage graphics preferences per title or executable. Includes game hero retrieval, artwork overrides, folder import, and Play or Run.
 
 Payload SHA-256 `254abddb8f7ec32b51845eb0ded70318c37c83c973cb85720a4d1b24b7548b4e`
+
+## Smart GPU Switcher 1.0.1
+
+Smart GPU Switcher now displays executable icons in Grid and List for mapped drives and shared folders added to the library. It saves a local copy after a successful read so icons stay available offline.
+
+Payload SHA-256 `28c43aab7c4518cf1565f55de35548808bd543e2dff1988ad97ca66f24bcf328`

@@ -10,6 +10,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using SmartGpu;
@@ -117,6 +118,37 @@ internal static class WindowChecks
     static TitleEntry Group(string name, bool game, params string[] paths)
     {
         return new TitleEntry {Name = name, Root = Path.GetDirectoryName(paths[0]), Files = paths.ToList(), IsGame = game, IconPath = paths[0]};
+    }
+    static byte[] IconPixels(ImageSource source)
+    {
+        var bitmap = new FormatConvertedBitmap((BitmapSource)source, PixelFormats.Bgra32, null, 0);
+        var pixels = new byte[bitmap.PixelWidth * bitmap.PixelHeight * 4];
+        bitmap.CopyPixels(pixels, bitmap.PixelWidth * 4, 0);
+        return pixels;
+    }
+    static void CheckNetworkViews(Window window, LibraryWindow shell, ListBox list)
+    {
+        string samples = Environment.GetEnvironmentVariable("SMARTGPU_NETWORK_ICON_EXE");
+        if (String.IsNullOrWhiteSpace(samples)) return;
+        var paths = samples.Split(Path.PathSeparator);
+        var generic = IconPixels(Catalog.Icon(null));
+        Named<RadioButton>(window, "AllFilter").IsChecked = true;
+        shell.Display(paths.Select(path => Group(Path.GetFileName(path), true, path)).ToList());
+        var initial = list.Items.Cast<LibraryTitle>().Select(t => t.Icon).ToArray();
+        foreach (string view in new[] { "GridButton", "ListButton" })
+        {
+            Click(Named<Button>(window, view));
+            for (int i = 0; i < paths.Length; i++)
+            {
+                var title = (LibraryTitle)list.Items[i];
+                list.ScrollIntoView(title);
+                window.UpdateLayout();
+                WaitFor(() => title.Icon != initial[i], "Network icon did not load for " + title.Name);
+                var item = list.ItemContainerGenerator.ContainerFromIndex(i);
+                Check(Visuals<Image>(item).Any(img => img.IsVisible && img.Source == title.Icon) &&
+                    !IconPixels(title.Icon).SequenceEqual(generic), view + " showed a generic icon for " + title.Name);
+            }
+        }
     }
     static void Exercise(Window window, LibraryStore store, RegistryKey key, string temp)
     {
@@ -234,6 +266,7 @@ internal static class WindowChecks
         Environment.SetEnvironmentVariable("SMARTGPU_CHECK_LAUNCH",probe);
         try { Click(button("LaunchButton")); WaitFor(() => File.Exists(Path.Combine(imported,"launched.txt")),"Run did not launch the imported fixture."); }
         finally { Environment.SetEnvironmentVariable("SMARTGPU_CHECK_LAUNCH",null); }
+        CheckNetworkViews(window, shell, list);
     }
     static int RunOnPrivateDesktop(string id)
     {

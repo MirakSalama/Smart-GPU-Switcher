@@ -17,6 +17,31 @@ internal static class CatalogChecks
         File.WriteAllText(path, text);
         return path;
     }
+    static void CheckNetworkIcons(string temp)
+    {
+        string cache = Path.Combine(temp, "icons");
+        string offline = @"\\offline.invalid\games\Demo\game.exe";
+        string file = GameArtwork.CacheFile(cache, offline, ".png");
+        Directory.CreateDirectory(cache);
+        using (var bitmap = new System.Drawing.Bitmap(32, 32))
+            bitmap.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+        var roots = new string[0];
+        var cached = Catalog.NetworkIcon(offline.ToUpperInvariant(), roots, cache);
+        Check(cached != null && cached.IsFrozen && cached.PixelWidth == 32, "Offline network icon survives case changes");
+        Check(Catalog.NetworkIcon(offline.Replace("Demo", "Other"), roots, cache) == null, "Same file name in another folder has a separate cache");
+        File.WriteAllText(file, "invalid");
+        Check(Catalog.NetworkIcon(offline, roots, cache) == null, "Corrupt cached icon falls back safely");
+        var embedded = Catalog.EmbeddedIcon(typeof(CatalogChecks).Assembly.Location);
+        Check(embedded != null && embedded.IsFrozen, "Read a Windows executable icon as a resource");
+
+        string sample = Environment.GetEnvironmentVariable("SMARTGPU_NETWORK_ICON_EXE");
+        if (String.IsNullOrWhiteSpace(sample)) return;
+        sample = sample.Split(Path.PathSeparator)[0];
+        var live = Catalog.NetworkIcon(sample, roots, cache);
+        Check(live != null && live.IsFrozen && File.Exists(GameArtwork.CacheFile(cache, sample, ".png")),
+            "Connected network executable supplies an icon and seeds the offline cache");
+        Console.WriteLine("Live network icon check passed.");
+    }
     [STAThread]
     static void Main()
     {
@@ -68,6 +93,7 @@ internal static class CatalogChecks
             Check(!Catalog.IsSafeManualRoot(Path.GetPathRoot(temp)) && !Catalog.IsSafeManualRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows)) &&
                   !Catalog.IsSafeManualRoot(Path.Combine(library, "steamapps", "common")) && Catalog.IsSafeManualRoot(nested), "Safe manual roots");
             Check(Catalog.Icon(missing).IsFrozen && Catalog.Icon(typeof(CatalogChecks).Assembly.Location).IsFrozen, "Always-available frozen icons");
+            CheckNetworkIcons(temp);
             Check(Catalog.Art(image, 32).IsFrozen && Catalog.Art(missing, 32) == null, "Artwork loading and fallback");
             string oldCover = Path.Combine(temp,"sample.cover.png");
             using (var portrait = new System.Drawing.Bitmap(60,90)) portrait.Save(oldCover,System.Drawing.Imaging.ImageFormat.Png);

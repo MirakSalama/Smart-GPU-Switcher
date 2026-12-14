@@ -26,8 +26,12 @@ namespace SmartGpu
         }
         string RootFile(TitleEntry t,string suffix)
         {
+            return CacheFile(dir, t.Root, suffix);
+        }
+        internal static string CacheFile(string folder, string key, string suffix)
+        {
             using(var sha = SHA256.Create())
-                return Path.Combine(dir,BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(t.Root.ToUpperInvariant()))).Replace("-","") + suffix);
+                return Path.Combine(folder,BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(key.ToUpperInvariant()))).Replace("-","") + suffix);
         }
         string Picture(uint id,bool hero) { return Path.Combine(dir,id + (hero ? ".hero.jpg" : ".header.jpg")); }
         uint Source(TitleEntry t)
@@ -141,7 +145,7 @@ namespace SmartGpu
                 }
             }
         }
-        static void Save(string path,byte[] bytes)
+        internal static void Save(string path,byte[] bytes)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             string temp=path+"."+Guid.NewGuid().ToString("N")+".tmp";

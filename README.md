@@ -6,13 +6,14 @@ Choose the Windows GPU preference for an entire game or app, or change just one 
 
 ## Download
 
-Download **Smart-GPU-Switcher-v1.0.0.zip** from [the latest release](https://github.com/MirakSalama/Smart-GPU-Switcher/releases/latest), extract it, and open **Smart GPU Switcher.exe**. The app uses Windows 11 and .NET Framework 4.8. It runs under your Windows account.
+Download **Smart-GPU-Switcher-v1.0.1.zip** from [the latest release](https://github.com/MirakSalama/Smart-GPU-Switcher/releases/latest), extract it, and open **Smart GPU Switcher.exe**. The app uses Windows 11 and .NET Framework 4.8. It runs under your Windows account.
 
 ## Using the catalog
 
 - Choose **Games** or **Apps** and switch between the grid and list. Select a title to see its executable files.
 - Set the GPU for the entire group or for individual executables. Relaunch the affected game or app to apply the preference.
 - Use **Add folder** for portable installations. **Refresh** checks categories and fetches missing game artwork. Use **Artwork** to choose a local image or enter a Steam app ID.
+- Connect your mapped drive or add a shared folder to load executable icons. Once loaded, network icons stay available offline. Use **Refresh** after reconnecting a drive.
 - **Play** and **Run** launch the selected title. **Check broken entries** lets you review missing executables before removing their preferences.
 
 ## Build and test
