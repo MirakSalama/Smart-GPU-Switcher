@@ -24,5 +24,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: Smart-GPU-Switcher
-          path: "Smart GPU Switcher.exe"
+          path: |
+            Smart GPU Switcher.exe
+            LICENSE
           if-no-files-found: error
