@@ -1,5 +1,7 @@
 # Smart GPU Switcher
 
+[Personal website](https://miraksalama.github.io/) · [Project page](https://miraksalama.github.io/smart-gpu-switcher/)
+
 [![CI on main](https://github.com/MirakSalama/Smart-GPU-Switcher/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MirakSalama/Smart-GPU-Switcher/actions/workflows/ci.yml?query=branch%3Amain)
 
 Choose the Windows GPU preference for an entire game or app, or change just one executable inside its install folder.
